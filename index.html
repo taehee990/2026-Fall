@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>리프리지 (Refridge) — 1인 가구 식재료·레시피·영양제 다마고치</title>
+  <style>
+    :root {
+      --bg: #f6f7f2;
+      --surface: #ffffff;
+      --surface-soft: #eef2e6;
+      --text: #1e2923;
+      --muted: #5c6b62;
+      --primary: #2f6f4e;
+      --primary-dark: #215238;
+      --accent: #e08a3c;
+      --danger: #c94a4a;
+      --warn: #d49b27;
+      --border: #dce3d5;
+      --radius: 16px;
+      --shadow: 0 8px 24px rgba(30, 41, 35, 0.06);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.25rem;
+      color: var(--primary);
+    }
+    .brand span.tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: var(--surface-soft);
+      color: var(--primary-dark);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    nav button {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    nav button.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+    .hero {
+      background: linear-gradient(135deg, #2f6f4e 0%, #468a66 100%);
+      color: #fff;
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+    @media (max-width: 820px) {
+      .hero { grid-template-columns: 1fr; }
+    }
+    .hero h1 { margin: 0 0 8px; font-size: 1.75rem; }
+    .hero p { margin: 0 0 16px; opacity: 0.94; font-size: 0.98rem; }
+    .stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .stat-pill {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.85rem;
+    }
+    .stat-pill strong { display: block; font-size: 1.05rem; }
+    .hero-card {
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 18px;
+      padding: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+    .alert-banner {
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      color: #9a3412;
+      padding: 12px 16px;
+      border-radius: 14px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.92rem;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .card h2, .card h3 { margin: 0 0 12px; font-size: 1.15rem; }
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    input, select {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.92rem;
+      background: #fff;
+      color: var(--text);
+    }
+    input[type="text"] { flex: 1 1 150px; }
+    button.btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--primary);
+      color: #fff;
+    }
+    button.btn:hover { background: var(--primary-dark); }
+    button.btn.secondary {
+      background: var(--surface-soft);
+      color: var(--primary-dark);
+      border: 1px solid var(--border);
+    }
+    button.btn.accent { background: var(--accent); color: #fff; }
+    button.btn.small { padding: 5px 10px; font-size: 0.8rem; }
+    .list { display: flex; flex-direction: column; gap: 10px; }
+    .item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      font-size: 0.92rem;
+    }
+    .badge {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge.ok { background: #dcfce7; color: #166534; }
+    .badge.warn { background: #fef3c7; color: #92400e; }
+    .badge.danger { background: #fee2e2; color: #991b1b; }
+    .recipe-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+      background: #fcfdfb;
+    }
+    .recipe-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .partner-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    a.partner-btn {
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    a.bmart { background: #2ac1bc; color: #062b2a; }
+    a.rocket { background: #1d4ed8; color: #ffffff; }
+    .tama-stage {
+      text-align: center;
+      padding: 20px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, #f0fdf4 0%, #fef9c3 100%);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .tama-avatar {
+      font-size: 4.5rem;
+      line-height: 1.1;
+      margin: 8px 0;
+      transition: transform 0.25s ease;
+    }
+    .tama-avatar.bounce { transform: scale(1.18) rotate(-4deg); }
+    .progress-wrap {
+      width: 100%;
+      height: 14px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0 6px;
+    }
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #2f6f4e, #84cc16);
+      width: 0%;
+      transition: width 0.35s ease;
+    }
+    .meal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+    .meal-day {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: #fcfdfb;
+      font-size: 0.88rem;
+    }
+    .bar-row { margin-bottom: 12px; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 4px; }
+    .bar-track { height: 10px; background: #e5e7eb; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--primary); }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1e2923;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      font-size: 0.9rem;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: all 0.25s ease;
+      z-index: 50;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .note { font-size: 0.82rem; color: var(--muted); margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <span>🥗 리프리지 (Refridge)</span>
+        <span class="tag">1인 가구 프로토타입</span>
+      </div>
+      <nav role="tablist">
+        <button class="active" data-tab="fridge">냉장고·레시피</button>
+        <button data-tab="cart">장바구니 (B마트·로켓)</button>
+        <button data-tab="tamagotchi">영양제 다마고치</button>
+        <button data-tab="report">식단·영양 리포트</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <h1>남은 식재료로 만드는 오늘의 한 끼 &amp; 영양제 다마고치</h1>
+        <p>재료 입력 → 유통기한 알림 → 레시피 추천 → B마트·로켓프레시 장바구니 연결 → 영양제 복용 성장 게임까지 한 흐름으로 체험해 보세요.</p>
+        <div class="stats-row">
+          <div class="stat-pill"><strong>804만 가구 (36.1%)</strong>2024년 1인 가구 기준</div>
+          <div class="stat-pill"><strong>55.9%</strong>2019년 식료품비 중 외식 비중</div>
+          <div class="stat-pill" id="heroWasteStat"><strong>0원</strong>예상 식재료 절약액</div>
+        </div>
+      </div>
+      <div class="hero-card">
+        <div style="font-size:0.85rem; opacity:0.9;">오늘의 영양제 다마고치</div>
+        <div style="display:flex; align-items:center; gap:12px; margin-top:8px;">
+          <div id="heroTamaIcon" style="font-size:2.6rem;">🥚</div>
+          <div>
+            <div id="heroTamaName" style="font-weight:800; font-size:1.1rem;">Lv.1 영양 알</div>
+            <div id="heroTamaSub" style="font-size:0.84rem; opacity:0.92;">다음 알림을 확인해 주세요</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="alert-banner" id="expiryBanner">
+      <span>⚠️ 유통기한 임박 알림을 확인 중입니다...</span>
+      <button class="btn small secondary" onclick="switchTab('fridge')">냉장고 보기</button>
+    </div>
+
+    <!-- TAB 1: 냉장고 & 레시피 -->
+    <section id="tab-fridge" class="tab-panel active">
+      <div class="grid-2">
+        <div class="card">
+          <h2>🧊 내 냉장고 재료 입력</h2>
+          <div class="form-row">
+            <input type="text" id="ingName" placeholder="예: 계란, 두부, 닭가슴살" />
+            <input type="number" id="ingDays" value="3" min="0" max="60" style="width:92px;" title="남은 유통기한(일)" />
+            <button class="btn" onclick="addIngredient()">추가</button>
+          </div>
+          <div class="list" id="ingredientList"></div>
+          <p class="note">※ 서버 미연동 프로토타입으로 브라우저(localStorage)에 샘플 데이터가 저장됩니다.</p>
+        </div>
+
+        <div class="card">
+          <h2>🍳 맞춤 레시피 추천</h2>
+          <div id="recipeList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 장바구니 -->
+    <section id="tab-cart" class="tab-panel">
+      <div class="card">
+        <h2>🛒 제휴 장바구니 (B마트 · 로켓프레시)</h2>
+        <div class="form-row">
+          <input type="text" id="cartInput" placeholder="부족한 식재료 입력 (예: 대파, 참기름)" />
+          <select id="cartPartner">
+            <option value="both">B마트 + 로켓프레시 비교</option>
+            <option value="bmart">배민 B마트 우선</option>
+            <option value="rocket">쿠팡 로켓프레시 우선</option>
+          </select>
+          <button class="btn" onclick="addCartItem()">담기</button>
+        </div>
+        <div class="list" id="cartList"></div>
+        <div class="partner-links" id="cartBulkLinks"></div>
+        <p class="note">※ 제휴 커미션 및 마트 연동은 현재 기획·검증 단계의 샘플 링크입니다.</p>
+      </div>
+    </section>
+
+    <!-- TAB 3: 영양제 다마고치 -->
+    <section id="tab-tamagotchi" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>🐣 영양제 다마고치</h2>
+          <div class="tama-stage">
+            <div id="tamaStageLabel" class="badge ok">STAGE 1 · 알</div>
+            <div id="tamaAvatar" class="tama-avatar">🥚</div>
+            <div id="tamaTitle" style="font-weight:800; font-size:1.2rem;">프리지 알</div>
+            <div class="progress-wrap">
+              <div class="progress-bar" id="tamaXpBar"></div>
+            </div>
+            <div id="tamaXpText" style="font-size:0.86rem; color:var(--muted);">XP 0 / 100</div>
+          </div>
+          <div class="form-row">
+            <button class="btn accent" onclick="requestNotificationPermission()">🔔 시간별 브라우저 알림 켜기</button>
+            <button class="btn secondary" onclick="resetTama()">초기화</button>
+          </div>
+          <p class="note" id="notifStatus">알림 상태: 확인 전 (페이지 내 시간별 배너 알림은 기본 동작)</p>
+        </div>
+
+        <div class="card">
+          <h2>💊 시간별 영양제 스케줄</h2>
+          <div class="form-row">
+            <input type="text" id="suppName" placeholder="영양제 이름 (예: 오메가3)" />
+            <input type="time" id="suppTime" value="09:00" />
+            <button class="btn" onclick="addSupplement()">스케줄 추가</button>
+          </div>
+          <div class="list" id="suppList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: 식단 & 영양 리포트 -->
+    <section id="tab-report" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>📅 주간 식단 계획</h2>
+          <div class="meal-grid" id="mealGrid"></div>
+        </div>
+        <div class="card">
+          <h2>📊 영양 리포트 (샘플 기준)</h2>
+          <div class="bar-row">
+            <div class="bar-label"><span>단백질 목표 달성률</span><strong>84%</strong></div>
+            <div class="bar-track"><div class="bar-fill" style="width:84%;"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label"><span>식이섬유·채소 섭취</span><strong>72%</strong></div>
+            <div class="bar-track"><div class="bar-fill" style="width:72%;"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label"><span>영양제 복용 일관성</span><strong id="reportSuppRate">0%</strong></div>
+            <div class="bar-track"><div class="bar-fill" id="reportSuppBar" style="width:0%;"></div></div>
+          </div>
+          <p class="note">냉장고 소진율과 영양제 복용 기록을 바탕으로 주간 리포트를 생성합니다.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "refridge_prototype_v1";
+
+    const RECIPES = [
+      {
+        title: "계란두부덮밥",
+        ingredients: ["계란", "두부", "양파"],
+        kcal: "460 kcal",
+        steps: "양파와 두부를 볶은 뒤 풀은 계란을 둘러 밥 위에 올립니다."
+      },
+      {
+        title: "닭가슴살 시금치 볶음",
+        ingredients: ["닭가슴살", "시금치", "마늘"],
+        kcal: "390 kcal",
+        steps: "한입 크기로 썬 닭가슴살을 익히고 시금치를 숨만 죽여 볶습니다."
+      },
+      {
+        title: "우유 스크램블 토스트",
+        ingredients: ["우유", "계란", "식빵"],
+        kcal: "510 kcal",
+        steps: "우유를 섞은 계란을 약불에서 부드럽게 스크램블합니다."
+      }
+    ];
+
+    const WEEKLY_MEALS = [
+      { day: "월", menu: "계란두부덮밥" },
+      { day: "화", menu: "닭가슴살 시금치 볶음" },
+      { day: "수", menu: "참치 아보카도 덮밥" },
+      { day: "목", menu: "두부김치 전골" },
+      { day: "금", menu: "우유 스크램블 토스트" },
+      { day: "토", menu: "소불고기 주먹밥" },
+      { day: "일", menu: "냉장고 파먹기 볶음밥" }
+    ];
+
+    const defaultState = {
+      ingredients: [
+        { name: "계란", daysLeft: 1 },
+        { name: "두부", daysLeft: 2 },
+        { name: "양파", daysLeft: 5 },
+        { name: "닭가슴살", daysLeft: 3 },
+        { name: "시금치", daysLeft: 1 },
+        { name: "우유", daysLeft: 4 }
+      ],
+      cart: [
+        { name: "대파", qty: 1 },
+        { name: "참기름", qty: 1 }
+      ],
+      supplements: [
+        { id: 1, name: "종합비타민", time: "08:30", takenToday: false },
+        { id: 2, name: "오메가3", time: "13:00", takenToday: false },
+        { id: 3, name: "마그네슘", time: "22:00", takenToday: false }
+      ],
+      xp: 20,
+      savedWon: 14500,
+      lastNotifiedKey: ""
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        return { ...structuredClone(defaultState), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + tab));
+    }
+
+    document.querySelectorAll("nav button").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    function partnerUrls(keyword) {
+      const q = encodeURIComponent(keyword);
+      return {
+        bmart: `https://baemin.com/search?keyword=${q}`,
+        rocket: `https://www.coupang.com/np/search?component=&q=${q}&channel=user`
+      };
+    }
+
+    function addIngredient() {
+      const nameEl = document.getElementById("ingName");
+      const daysEl = document.getElementById("ingDays");
+      const name = nameEl.value.trim();
+      const daysLeft = Math.max(0, parseInt(daysEl.value, 10) || 0);
+      if (!name) return showToast("재료 이름을 입력해 주세요.");
+      state.ingredients.push({ name, daysLeft });
+      nameEl.value = "";
+      saveState();
+      renderAll();
+      showToast(`${name} 추가 완료!`);
+    }
+
+    function removeIngredient(idx) {
+      state.ingredients.splice(idx, 1);
+      state.savedWon += 2500;
+      saveState();
+      renderAll();
+    }
+
+    function addCartItem(nameOverride) {
+      const input = document.getElementById("cartInput");
+      const name = (nameOverride || input.value).trim();
+      if (!name) return showToast("담을 재료를 입력해 주세요.");
+      const existing = state.cart.find(c => c.name === name);
+      if (existing) existing.qty += 1;
+      else state.cart.push({ name, qty: 1 });
+      if (!nameOverride) input.value = "";
+      saveState();
+      renderCart();
+      showToast(`${name} 장바구니에 담았습니다.`);
+    }
+
+    function removeCartItem(idx) {
+      state.cart.splice(idx, 1);
+      saveState();
+      renderCart();
+    }
+
+    function addSupplement() {
+      const nameEl = document.getElementById("suppName");
+      const timeEl = document.getElementById("suppTime");
+      const name = nameEl.value.trim();
+      const time = timeEl.value || "09:00";
+      if (!name) return showToast("영양제 이름을 입력해 주세요.");
+      state.supplements.push({ id: Date.now(), name, time, takenToday: false });
+      nameEl.value = "";
+      saveState();
+      renderTamagotchi();
+      showToast(`${time} ${name} 알림이 추가되었습니다.`);
+    }
+
+    function takeSupplement(id) {
+      const item = state.supplements.find(s => s.id === id);
+      if (!item || item.takenToday) return;
+      item.takenToday = true;
+      state.xp += 35;
+      saveState();
+      renderTamagotchi();
+      const avatar = document.getElementById("tamaAvatar");
+      avatar.classList.add("bounce");
+      setTimeout(() => avatar.classList.remove("bounce"), 350);
+      showToast(`${item.name} 복용 완료! +35 XP`);
+    }
+
+    function resetTama() {
+      state.xp = 0;
+      state.supplements.forEach(s => s.takenToday = false);
+      saveState();
+      renderTamagotchi();
+      showToast("다마고치 성장 기록을 초기화했습니다.");
+    }
+
+    function getTamaInfo(xp) {
+      if (xp < 50) return { stage: "STAGE 1 · 알", icon: "🥚", name: "프리지 알", next: 50 };
+      if (xp < 120) return { stage: "STAGE 2 · 새싹", icon: "🐣", name: "비타민 병아리", next: 120 };
+      if (xp < 220) return { stage: "STAGE 3 · 성장", icon: "🐥", name: "건강 펭귄 친구", next: 220 };
+      return { stage: "STAGE 4 · 마스터", icon: "👑", name: "루틴 마스터", next: 300 };
+    }
+
+    function renderFridgeAndRecipes() {
+      const list = document.getElementById("ingredientList");
+      const urgent = state.ingredients.filter(i => i.daysLeft <= 1);
+      const banner = document.getElementById("expiryBanner");
+      if (urgent.length) {
+        banner.innerHTML = `<span>⚠️ 유통기한 임박 재료: <strong>${urgent.map(u => `${u.name}(D-${u.daysLeft})`).join(", ")}</strong></span><button class="btn small secondary" onclick="switchTab('fridge')">레시피 확인</button>`;
+      } else {
+        banner.innerHTML = `<span>✅ 현재 임박한 식재료가 없습니다. 냉장고 관리가 순조로워요!</span>`;
+      }
+
+      list.innerHTML = state.ingredients.map((ing, i) => {
+        const cls = ing.daysLeft <= 1 ? "danger" : ing.daysLeft <= 3 ? "warn" : "ok";
+        const label = ing.daysLeft === 0 ? "오늘 만료" : `D-${ing.daysLeft}`;
+        return `<div class="item">
+          <div><strong>${ing.name}</strong> <span class="badge ${cls}">${label}</span></div>
+          <button class="btn small secondary" onclick="removeIngredient(${i})">소진 처리</button>
+        </div>`;
+      }).join("") || `<p class="note">등록된 재료가 없습니다.</p>`;
+
+      const ownedNames = new Set(state.ingredients.map(i => i.name));
+      const recipeEl = document.getElementById("recipeList");
+      recipeEl.innerHTML = RECIPES.map(r => {
+        const matched = r.ingredients.filter(x => ownedNames.has(x));
+        const missing = r.ingredients.filter(x => !ownedNames.has(x));
+        const rate = Math.round((matched.length / r.ingredients.length) * 100);
+        return `<div class="recipe-card">
+          <div class="recipe-top">
+            <strong>${r.title}</strong>
+            <span class="badge ${rate >= 66 ? "ok" : "warn"}">일치 ${rate}% · ${r.kcal}</span>
+          </div>
+          <div style="font-size:0.86rem; color:var(--muted);">보유: ${matched.join(", ") || "없음"} / 부족: ${missing.join(", ") || "없음"}</div>
+          <p style="margin:8px 0; font-size:0.9rem;">${r.steps}</p>
+          ${missing.length ? `<button class="btn small secondary" onclick="addCartItem('${missing[0]}'); switchTab('cart');">+ 부족 재료 '${missing[0]}' 장바구니 담기</button>` : `<span class="badge ok">바로 조리 가능</span>`}
+        </div>`;
+      }).join("");
+    }
+
+    function renderCart() {
+      const mode = document.getElementById("cartPartner").value;
+      const list = document.getElementById("cartList");
+      list.innerHTML = state.cart.map((item, idx) => {
+        const urls = partnerUrls(item.name);
+        const showB = mode === "both" || mode === "bmart";
+        const showR = mode === "both" || mode === "rocket";
+        return `<div class="item" style="flex-wrap:wrap;">
+          <div><strong>${item.name}</strong> <span class="badge ok">${item.qty}개</span></div>
+          <div class="partner-links" style="margin:0;">
+            ${showB ? `<a class="partner-btn bmart" href="${urls.bmart}" target="_blank" rel="noopener">B마트 담기</a>` : ""}
+            ${showR ? `<a class="partner-btn rocket" href="${urls.rocket}" target="_blank" rel="noopener">로켓프레시 담기</a>` : ""}
+            <button class="btn small secondary" onclick="removeCartItem(${idx})">삭제</button>
+          </div>
+        </div>`;
+      }).join("") || `<p class="note">장바구니가 비어 있습니다.</p>`;
+
+      const summaryKeyword = state.cart.map(c => c.name).join(" ") || "식재료";
+      const bulkUrls = partnerUrls(summaryKeyword);
+      document.getElementById("cartBulkLinks").innerHTML = `
+        <a class="partner-btn bmart" href="${bulkUrls.bmart}" target="_blank" rel="noopener">🚀 B마트에서 전체 검색</a>
+        <a class="partner-btn rocket" href="${bulkUrls.rocket}" target="_blank" rel="noopener">🚀 로켓프레시에서 전체 검색</a>
+      `;
+    }
+
+    document.getElementById("cartPartner").addEventListener("change", renderCart);
+
+    function renderTamagotchi() {
+      const info = getTamaInfo(state.xp);
+      const pct = Math.min(100, Math.round((state.xp / info.next) * 100));
+      document.getElementById("tamaStageLabel").textContent = info.stage;
+      document.getElementById("tamaAvatar").textContent = info.icon;
+      document.getElementById("tamaTitle").textContent = info.name;
+      document.getElementById("tamaXpBar").style.width = pct + "%";
+      document.getElementById("tamaXpText").textContent = `XP ${state.xp} / ${info.next}`;
+
+      document.getElementById("heroTamaIcon").textContent = info.icon;
+      document.getElementById("heroTamaName").textContent = `${info.name} (XP ${state.xp})`;
+
+      const sorted = [...state.supplements].sort((a, b) => a.time.localeCompare(b.time));
+      const nextItem = sorted.find(s => !s.takenToday);
+      document.getElementById("heroTamaSub").textContent = nextItem
+        ? `다음 복용: ${nextItem.time} ${nextItem.name}`
+        : "오늘 영양제 복용 완료!";
+
+      document.getElementById("suppList").innerHTML = sorted.map(s => `
+        <div class="item">
+          <div>
+            <span class="badge ${s.takenToday ? "ok" : "warn"}">${s.time}</span>
+            <strong style="margin-left:6px;">${s.name}</strong>
+          </div>
+          <button class="btn small ${s.takenToday ? "secondary" : "accent"}" onclick="takeSupplement(${s.id})" ${s.takenToday ? "disabled" : ""}>
+            ${s.takenToday ? "복용 완료" : "먹고 성장하기"}
+          </button>
+        </div>
+      `).join("");
+
+      const takenCount = state.supplements.filter(s => s.takenToday).length;
+      const rate = state.supplements.length ? Math.round((takenCount / state.supplements.length) * 100) : 0;
+      document.getElementById("reportSuppRate").textContent = rate + "%";
+      document.getElementById("reportSuppBar").style.width = rate + "%";
+    }
+
+    function renderReport() {
+      document.getElementById("mealGrid").innerHTML = WEEKLY_MEALS.map(m => `
+        <div class="meal-day">
+          <div class="badge ok" style="margin-bottom:6px;">${m.day}요일</div>
+          <div><strong>${m.menu}</strong></div>
+        </div>
+      `).join("");
+      document.getElementById("heroWasteStat").innerHTML = `<strong>${state.savedWon.toLocaleString()}원</strong>예상 식재료 절약액`;
+    }
+
+    function requestNotificationPermission() {
+      if (!("Notification" in window)) {
+        return showToast("이 브라우저는 시스템 알림을 지원하지 않습니다.");
+      }
+      Notification.requestPermission().then(perm => {
+        document.getElementById("notifStatus").textContent = `알림 상태: ${perm}`;
+        showToast(perm === "granted" ? "영양제 시간별 알림이 활성화되었습니다!" : "알림 권한이 허용되지 않았습니다.");
+      });
+    }
+
+    function checkSupplementReminders() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      const current = `${hh}:${mm}`;
+      const match = state.supplements.find(s => s.time === current && !s.takenToday);
+      const key = `${now.toDateString()}_${current}_${match ? match.id : ""}`;
+      if (match && state.lastNotifiedKey !== key) {
+        state.lastNotifiedKey = key;
+        saveState();
+        showToast(`💊 ${match.name} 복용 시간(${current})입니다!`);
+        if ("Notification" in window && Notification.permission === "granted") {
+          new Notification("리프리지 영양제 다마고치", {
+            body: `${match.name} 먹을 시간이에요! 복용하고 다마고치를 키워보세요.`
+          });
+        }
+      }
+    }
+
+    function renderAll() {
+      renderFridgeAndRecipes();
+      renderCart();
+      renderTamagotchi();
+      renderReport();
+    }
+
+    renderAll();
+    setInterval(checkSupplementReminders, 30000);
+  </script>
+</body>
+</html>
